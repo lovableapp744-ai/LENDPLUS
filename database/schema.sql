@@ -1,0 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE IF NOT EXISTS customer_profiles (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), full_name VARCHAR(120) NOT NULL, phone VARCHAR(20) NOT NULL UNIQUE, email VARCHAR(254) UNIQUE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS loan_applications (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), customer_id UUID NOT NULL REFERENCES customer_profiles(id), requested_amount_kes NUMERIC(12,2) NOT NULL CHECK (requested_amount_kes > 0), requested_term_days INTEGER NOT NULL CHECK (requested_term_days BETWEEN 1 AND 365), purpose VARCHAR(500) NOT NULL, status VARCHAR(24) NOT NULL DEFAULT 'submitted' CHECK (status IN ('submitted','under_review','approved','rejected','cancelled')), created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS idx_loan_apps_customer_date ON loan_applications(customer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_loan_apps_status ON loan_applications(status);
