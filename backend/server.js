@@ -112,8 +112,10 @@ function requireSameSiteRequest(req, res, next) {
   if (req.get("x-fastlend-request") !== "1") return res.status(403).json({ error: "Request verification failed." });
   const origin = req.get("origin");
   if (origin) {
-    const expected = process.env.PUBLIC_APP_URL;
-    if (!expected || new URL(origin).origin !== new URL(expected).origin) return res.status(403).json({ error: "Request origin is not allowed." });
+    try {
+      const expected = process.env.PUBLIC_APP_URL;
+      if (!expected || new URL(origin).origin !== new URL(expected).origin) return res.status(403).json({ error: "Request origin is not allowed." });
+    } catch (_error) { return res.status(403).json({ error: "Request origin is not allowed." }); }
   }
   next();
 }
@@ -131,10 +133,11 @@ app.get("/api/health", async (_req, res) => {
     catch (_error) { db = "unavailable"; }
   }
   res.json({
-    status: db === "unavailable" ? "degraded" : "ok",
+    status: db === "connected" && sessionSecret.length >= 32 && /^[a-f0-9]{64}$/i.test(encryptionKey) ? "ok" : "degraded",
     app: "FASTLEND",
     database: db,
     staffAuthentication: Boolean(pool && sessionSecret.length >= 32 && /^[a-f0-9]{64}$/i.test(encryptionKey)),
+    readyForApplications: false,
     customerApplications: "disabled",
     mpesa: "not_configured",
     disbursement: "not_configured"
@@ -167,6 +170,7 @@ app.post("/api/staff/login", loginLimiter, requireSameSiteRequest, async (req, r
     if (!staff || !staff.is_active || !validPassword || !validOtp) {
       return res.status(401).json({ error: "The sign-in details could not be verified." });
     }
+    await pool.query("UPDATE staff_users SET last_login_at = NOW() WHERE id = $1", [staff.id]);
     await new Promise((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
     req.session.staffId = staff.id;
     req.session.staffRole = staff.role;
