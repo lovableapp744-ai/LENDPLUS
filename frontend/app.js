@@ -7,7 +7,8 @@ function calculate(source){
   value=Math.min(50000,Math.max(1000,Number.isFinite(value)?value:1000));
   amount.value=value; range.value=value;
   const days=Number(term.value);
-  const interest=value*0.18*(days/365);
+  // Illustrative flat/simple interest prorated at 18% per 30-day month.
+  const interest=value*0.18*(days/30);
   document.querySelector("#total").textContent="KES "+fmt(value+interest);
   document.querySelector("#interest").textContent="KES "+fmt(interest);
   document.querySelector("#days").textContent=days+" days";
