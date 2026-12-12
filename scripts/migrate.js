@@ -10,7 +10,7 @@ async function main() {
     await pool.query(schema);
     await pool.query("CREATE TABLE IF NOT EXISTS schema_migrations (migration_name VARCHAR(200) PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
     const dir = path.join(__dirname, "../database/migrations");
-    const files = fs.readdirSync(dir).filter(name => /^\\d+_[a-z0-9_-]+\\.sql$/i.test(name)).sort();
+    const files = fs.readdirSync(dir).filter(name => name.endsWith(".sql") && name[0] >= "0" && name[0] <= "9").sort();
     for (const name of files) {
       const client = await pool.connect();
       try {
