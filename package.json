@@ -6,9 +6,12 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
-    "bootstrap:staff": "node scripts/bootstrap-staff.js"
+    "bootstrap:staff": "node scripts/bootstrap-staff.js",
+    "db:migrate": "node scripts/migrate.js"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "connect-pg-simple": "^10.0.0",
