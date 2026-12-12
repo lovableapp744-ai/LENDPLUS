@@ -21,6 +21,8 @@ FASTLEND is a Kenyan digital-lending platform foundation. The public information
 - Responsive public homepage and illustrative calculator.
 - Public FAQ, contact, privacy-notice draft and terms draft.
 - PostgreSQL schema for customers, staff, consent records, applications, offers, loans, payment events, ledger entries and audit logs.
+- Additional migration for verification challenges, KYC provider references, affordability assessments, maker-checker credit decisions and disbursement controls, repayment schedules, complaints and data-subject requests.
+- Repeatable database migration runner with migration history.
 - API rate limits, security headers and health checks.
 - Staff portal with database-backed sessions, password verification, mandatory TOTP authenticator codes, role checks and audit events.
 - Staff application queue and a controlled action to assign a submitted application for review.
@@ -37,12 +39,12 @@ FASTLEND is a Kenyan digital-lending platform foundation. The public information
 
 ## Database and staff setup
 1. Provision a durable PostgreSQL database appropriate for regulated borrower data. Do not use ephemeral storage or a temporary/free database for live customer records.
-2. Apply `database/schema.sql` using the database owner's approved migration process.
+2. From a secure environment, run `npm run db:migrate` to apply `database/schema.sql` and ordered SQL migrations. Review the SQL and migration history with the database owner before production use.
 3. Configure Render environment variables: `DATABASE_URL`, `SESSION_SECRET` (at least 32 random characters), `STAFF_MFA_ENCRYPTION_KEY` (32 random bytes encoded as 64 hexadecimal characters), and `PUBLIC_APP_URL=https://fastlend.onrender.com`. Keep all secrets in Render's secret environment settings; never commit them.
 4. In a secure one-off environment, run `npm run bootstrap:staff` with `DATABASE_URL`, `BOOTSTRAP_STAFF_EMAIL`, `BOOTSTRAP_STAFF_PASSWORD` (14+ characters), `BOOTSTRAP_STAFF_TOTP_SECRET` (a newly generated Base32 authenticator seed), and `STAFF_MFA_ENCRYPTION_KEY`. The script creates the first admin only if the email does not already exist. Immediately store the TOTP seed in the company's approved authenticator/secret vault and remove the one-off bootstrap variables.
 5. Sign in at `/staff` with the admin email, password and six-digit authenticator code.
 
-The staff queue only supports starting a review and assigning the application to a loan officer. It does not grant authority to approve credit or disburse funds. Those functions require an approved credit policy, offer disclosures, maker-checker controls and further implementation/testing.
+The staff queue only supports starting a review and assigning the application to a loan officer. Additional operational tables are data-model foundations only; they do not implement or authorize automated credit decisions, KYC, disbursement or payment processing. It does not grant authority to approve credit or disburse funds. Those functions require an approved credit policy, offer disclosures, maker-checker controls and further implementation/testing.
 
 ## Production launch gates
 - Verify the legal entity's current CBK authorisation and scope.
