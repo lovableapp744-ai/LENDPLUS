@@ -1,5 +1,5 @@
 -- FASTLEND PostgreSQL foundation.
--- Apply only after the company has approved its data map, retention schedule and access model.
+-- Run only against a durable production database after the company's data map and retention schedule are approved.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE IF NOT EXISTS customers (
@@ -19,9 +19,13 @@ CREATE TABLE IF NOT EXISTS staff_users (
   password_hash TEXT NOT NULL,
   role VARCHAR(24) NOT NULL CHECK (role IN ('admin','loan_officer','finance','support','compliance','read_only')),
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
-  mfa_enabled BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  mfa_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  mfa_secret_enc TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_login_at TIMESTAMPTZ
 );
+ALTER TABLE staff_users ADD COLUMN IF NOT EXISTS mfa_secret_enc TEXT;
+ALTER TABLE staff_users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS customer_consents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
